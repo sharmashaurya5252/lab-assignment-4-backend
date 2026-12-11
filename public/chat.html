@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket.IO Chat Test</title>
+</head>
+<body>
+  <h2>Socket.IO Chat Test</h2>
+
+  <input id="token" placeholder="Paste JWT token">
+  <button onclick="connectChat()">Connect</button>
+
+  <br><br>
+  <input id="message" placeholder="Enter message">
+  <button onclick="sendMessage()">Send</button>
+
+  <pre id="output"></pre>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let socket;
+
+    function connectChat() {
+      const token = document.getElementById('token').value;
+
+      socket = io({
+        auth: { token }
+      });
+
+      socket.on('connect', () => {
+        document.getElementById('output').textContent +=
+          'Connected successfully!\n';
+      });
+
+      socket.on('connect_error', (err) => {
+        document.getElementById('output').textContent +=
+          'Error: ' + err.message + '\n';
+      });
+
+      socket.on('chatMessage', (data) => {
+        document.getElementById('output').textContent +=
+          JSON.stringify(data) + '\n';
+      });
+
+      socket.on('systemMessage', (msg) => {
+        document.getElementById('output').textContent +=
+          msg + '\n';
+      });
+    }
+
+    function sendMessage() {
+      socket.emit('chatMessage', {
+        room: 'general',
+        message: document.getElementById('message').value
+      });
+    }
+  </script>
+</body>
+</html>
